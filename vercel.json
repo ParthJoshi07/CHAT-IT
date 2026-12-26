@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "buildCommand": "npm install --prefix client && npm install --prefix server && npm run build --prefix client",
+  "buildCommand": "npm install --include=dev --prefix client && npm install --omit=dev --prefix server && npm run build --prefix client",
   "outputDirectory": "server/dist",
   "env": {
     "NODE_ENV": "production"

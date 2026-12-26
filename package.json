@@ -3,9 +3,9 @@
   "version": "1.0.0",
   "description": "QuickChat Full Stack Application",
   "scripts": {
-    "install-all": "npm install --prefix client && npm install --prefix server",
+    "install-all": "npm install --include=dev --prefix client && npm install --prefix server",
     "dev": "concurrently \"npm run server --prefix server\" \"npm run dev --prefix client\"",
-    "build": "npm install --prefix client && npm install --prefix server && npm run build --prefix client",
+    "build": "npm install --include=dev --prefix client && npm install --omit=dev --prefix server && npm run build --prefix client",
     "start": "npm run start --prefix server"
   },
   "dependencies": {
