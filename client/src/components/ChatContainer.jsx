@@ -531,7 +531,7 @@ const ChatContainer = ({ onToggleInfo, showInfo }) => {
 
                             if (msg.type === "system") {
                                 return (
-                                    <React.Fragment key={msg._id}>
+                                    <React.Fragment key={msg.clientTempId || msg._id}>
                                         {showDate && (
                                             <div className="flex justify-center my-4">
                                                 <span
@@ -563,7 +563,7 @@ const ChatContainer = ({ onToggleInfo, showInfo }) => {
                             const isRead = msg.seen || (isGroup && (msg.seenBy || []).length > 1);
 
                             return (
-                                <React.Fragment key={msg._id}>
+                                <React.Fragment key={msg.clientTempId || msg._id}>
                                     {showDate && (
                                         <div className="flex justify-center my-4">
                                             <span
@@ -758,39 +758,80 @@ const ChatContainer = ({ onToggleInfo, showInfo }) => {
                                                 ) : (
                                                     <>
                                                         {msg.image && (
-                                                            <img
-                                                                src={msg.image}
-                                                                alt="attachment"
-                                                                loading="lazy"
-                                                                onClick={() => setLightboxSrc(msg.image)}
-                                                                className="max-w-[260px] max-h-[300px] rounded-xl object-cover cursor-zoom-in mb-1 hover:opacity-95 transition"
-                                                            />
+                                                            <div className="relative mb-1 rounded-xl overflow-hidden bg-black/15">
+                                                                <img
+                                                                    src={msg.image}
+                                                                    alt="attachment"
+                                                                    onLoad={() => {
+                                                                        const el = messageListRef.current;
+                                                                        if (el && el.scrollHeight - el.scrollTop - el.clientHeight < 420) {
+                                                                            scrollEndRef.current?.scrollIntoView({ behavior: "smooth" });
+                                                                        }
+                                                                    }}
+                                                                    onClick={() => msg._status !== "sending" && setLightboxSrc(msg.image)}
+                                                                    className={`max-w-[260px] max-h-[300px] min-h-[120px] rounded-xl object-cover cursor-zoom-in transition block ${
+                                                                        msg._status === "sending" ? "opacity-70" : "hover:opacity-95"
+                                                                    }`}
+                                                                />
+                                                                {msg._status === "sending" && (
+                                                                    <div className="absolute inset-0 bg-black/35 flex flex-col items-center justify-center gap-1.5 text-white text-[11px] font-medium">
+                                                                        <Loader2 className="w-5 h-5 animate-spin" />
+                                                                        <span>Uploading...</span>
+                                                                    </div>
+                                                                )}
+                                                            </div>
                                                         )}
 
-                                                        {msg.type === "audio" && msg.mediaUrl && (
-                                                            <AudioPlayer src={msg.mediaUrl} duration={msg.audioDuration} isMine={isMine} />
+                                                        {msg.type === "audio" && (
+                                                            msg.mediaUrl ? (
+                                                                <AudioPlayer src={msg.mediaUrl} duration={msg.audioDuration} isMine={isMine} />
+                                                            ) : (
+                                                                <div className="flex items-center gap-2.5 px-2 py-1.5 text-xs opacity-90">
+                                                                    <Loader2 className="w-4 h-4 animate-spin" />
+                                                                    <span>Sending voice note...</span>
+                                                                </div>
+                                                            )
                                                         )}
 
-                                                        {msg.type === "file" && msg.mediaUrl && (
-                                                            <a
-                                                                href={msg.mediaUrl}
-                                                                target="_blank"
-                                                                rel="noopener noreferrer"
-                                                                className={`flex items-center gap-3 p-2.5 rounded-xl mb-1 transition ${
-                                                                    isMine ? "bg-white/15 hover:bg-white/25" : "bg-[var(--bg-hover)]"
-                                                                }`}
-                                                            >
-                                                                <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${isMine ? "bg-white/20" : "bg-indigo-500/15 text-indigo-400"}`}>
-                                                                    <FileText className="w-4.5 h-4.5" />
+                                                        {msg.type === "file" && (
+                                                            msg.mediaUrl ? (
+                                                                <a
+                                                                    href={msg.mediaUrl}
+                                                                    target="_blank"
+                                                                    rel="noopener noreferrer"
+                                                                    download={msg.fileName || "document"}
+                                                                    className={`flex items-center gap-3 p-2.5 rounded-xl mb-1 transition ${
+                                                                        isMine ? "bg-white/15 hover:bg-white/25" : "bg-[var(--bg-hover)]"
+                                                                    }`}
+                                                                >
+                                                                    <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${isMine ? "bg-white/20" : "bg-indigo-500/15 text-indigo-400"}`}>
+                                                                        <FileText className="w-4.5 h-4.5" />
+                                                                    </div>
+                                                                    <div className="min-w-0 flex-1">
+                                                                        <p className="text-xs font-medium truncate">{msg.fileName || "Document"}</p>
+                                                                        <p className={`text-[10px] ${isMine ? "text-white/75" : "text-[var(--text-muted)]"}`}>
+                                                                            {formatFileSize(msg.fileSize)}
+                                                                        </p>
+                                                                    </div>
+                                                                    <Download className="w-4 h-4 shrink-0 opacity-80" />
+                                                                </a>
+                                                            ) : (
+                                                                <div
+                                                                    className={`flex items-center gap-3 p-2.5 rounded-xl mb-1 ${
+                                                                        isMine ? "bg-white/15" : "bg-[var(--bg-hover)]"
+                                                                    }`}
+                                                                >
+                                                                    <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${isMine ? "bg-white/20" : "bg-indigo-500/15 text-indigo-400"}`}>
+                                                                        <Loader2 className="w-4.5 h-4.5 animate-spin" />
+                                                                    </div>
+                                                                    <div className="min-w-0 flex-1">
+                                                                        <p className="text-xs font-medium truncate">{msg.fileName || "Document"}</p>
+                                                                        <p className={`text-[10px] ${isMine ? "text-white/75" : "text-[var(--text-muted)]"}`}>
+                                                                            {msg._status === "failed" ? "Upload failed" : `Uploading... ${formatFileSize(msg.fileSize)}`}
+                                                                        </p>
+                                                                    </div>
                                                                 </div>
-                                                                <div className="min-w-0 flex-1">
-                                                                    <p className="text-xs font-medium truncate">{msg.fileName || "Document"}</p>
-                                                                    <p className={`text-[10px] ${isMine ? "text-white/75" : "text-[var(--text-muted)]"}`}>
-                                                                        {formatFileSize(msg.fileSize)}
-                                                                    </p>
-                                                                </div>
-                                                                <Download className="w-4 h-4 shrink-0 opacity-80" />
-                                                            </a>
+                                                            )
                                                         )}
 
                                                         {msg.text && (

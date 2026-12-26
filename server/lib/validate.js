@@ -43,6 +43,7 @@ const ALLOWED_DOC_MIMES = new Set([
     "application/json",
 ]);
 
+const SAFE_DOC_EXTENSIONS = /\.(pdf|txt|csv|doc|docx|xls|xlsx|ppt|pptx|zip|json|rtf|odt|ods|odp)$/i;
 const DANGEROUS_EXTENSIONS = /\.(exe|msi|bat|cmd|sh|ps1|vbs|js|mjs|cjs|html|htm|svg|php|py|rb|pl|jar|apk|dmg|scr|dll|com)$/i;
 
 export const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 5 MB
@@ -60,7 +61,7 @@ export const validateDataUrl = (dataUrl, kind = "image", fileName = "") => {
     const header = dataUrl.slice(5, commaIdx);
     const mime = header.split(";")[0].toLowerCase().trim();
     const base64Part = dataUrl.slice(commaIdx + 1);
-    if (!header.includes(";base64")) {
+    if (!header.toLowerCase().includes(";base64")) {
         return { valid: false, error: "Only base64 uploads are supported" };
     }
     if (fileName && DANGEROUS_EXTENSIONS.test(fileName)) {
@@ -86,7 +87,9 @@ export const validateDataUrl = (dataUrl, kind = "image", fileName = "") => {
             return { valid: false, error: "Voice message must be smaller than 6 MB" };
         }
     } else if (kind === "file") {
-        if (!ALLOWED_DOC_MIMES.has(mime) && !ALLOWED_IMAGE_MIMES.has(mime)) {
+        const isGenericStream = mime === "" || mime === "application/octet-stream";
+        const allowedByExt = isGenericStream && fileName && SAFE_DOC_EXTENSIONS.test(fileName);
+        if (!ALLOWED_DOC_MIMES.has(mime) && !ALLOWED_IMAGE_MIMES.has(mime) && !allowedByExt) {
             return { valid: false, error: "Unsupported or unsafe file type" };
         }
         if (estimatedBytes > MAX_FILE_BYTES) {

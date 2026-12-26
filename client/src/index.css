@@ -208,7 +208,7 @@ body,
 }
 
 .animate-msg {
-  animation: fadeSlideUp 0.18s ease-out both;
+  animation: fadeSlideUp 0.16s ease-out;
 }
 
 .animate-pop {

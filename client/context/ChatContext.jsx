@@ -5,6 +5,18 @@ import toast from "react-hot-toast";
 
 export const ChatContext = createContext();
 
+const upsertMessage = (prev, incoming) => {
+    const idx = prev.findIndex(
+        (m) =>
+            String(m._id) === String(incoming._id) ||
+            (incoming.clientTempId && m.clientTempId === incoming.clientTempId)
+    );
+    if (idx === -1) return [...prev, incoming];
+    const next = [...prev];
+    next[idx] = incoming;
+    return next;
+};
+
 export const ChatProvider = ({ children }) => {
     const { socket, axios, authUser } = useContext(AuthContext);
 
@@ -223,9 +235,7 @@ export const ChatProvider = ({ children }) => {
                 const { data } = await axios.post(url, payload);
 
                 if (data.success && data.newMessage) {
-                    setMessages((prev) =>
-                        prev.map((m) => (m.clientTempId === clientTempId || m._id === clientTempId ? data.newMessage : m))
-                    );
+                    setMessages((prev) => upsertMessage(prev, data.newMessage));
                     updateSidebarPreview(chat.type, chat._id, data.newMessage, false);
                     return { success: true };
                 }
@@ -386,14 +396,7 @@ export const ChatProvider = ({ children }) => {
         const onMessageSynced = (msg) => {
             const active = selectedChatRef.current;
             if (active?.type === "dm" && String(active._id) === String(msg.receiverId)) {
-                setMessages((prev) => {
-                    if (prev.some((m) => m._id === msg._id || (msg.clientTempId && m.clientTempId === msg.clientTempId))) {
-                        return prev.map((m) =>
-                            msg.clientTempId && m.clientTempId === msg.clientTempId ? msg : m
-                        );
-                    }
-                    return [...prev, msg];
-                });
+                setMessages((prev) => upsertMessage(prev, msg));
             }
             updateSidebarPreview("dm", String(msg.receiverId), msg, false);
         };
@@ -407,14 +410,7 @@ export const ChatProvider = ({ children }) => {
             const isOpen = active?.type === "group" && String(active._id) === gid;
 
             if (isOpen) {
-                setMessages((prev) => {
-                    if (prev.some((m) => m._id === msg._id || (msg.clientTempId && m.clientTempId === msg.clientTempId))) {
-                        return prev.map((m) =>
-                            msg.clientTempId && m.clientTempId === msg.clientTempId ? msg : m
-                        );
-                    }
-                    return [...prev, msg];
-                });
+                setMessages((prev) => upsertMessage(prev, msg));
                 if (!isMine) axios.put(`/api/groups/${gid}/read`).catch(() => {});
                 updateSidebarPreview("group", gid, msg, false);
             } else {
