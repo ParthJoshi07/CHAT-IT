@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: chat-it-app
+    env: node
+    plan: starter
+    region: iad
+    buildCommand: npm run build
+    startCommand: npm run start
+    envVars:
+      - key: MONGODB_URI
+        value: "$MONGODB_URI"
+      - key: JWT_SECRET
+        value: "$JWT_SECRET"
+      - key: CLOUDINARY_CLOUD_NAME
+        value: "$CLOUDINARY_CLOUD_NAME"
+      - key: CLOUDINARY_API_KEY
+        value: "$CLOUDINARY_API_KEY"
+      - key: CLOUDINARY_API_SECRET
+        value: "$CLOUDINARY_API_SECRET"
+    rootDir: .
+    autoDeploy: true

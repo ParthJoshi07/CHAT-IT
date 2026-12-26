@@ -1,11 +1,255 @@
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap');
-
 @import "tailwindcss";
 
-*{
-  font-family: "Outfit", sans-serif;
+:root,
+[data-theme="dark"] {
+  --bg-app: #0d0d0d;
+  --bg-sidebar: #121212;
+  --bg-panel: #0d0d0d;
+  --bg-elevated: #181818;
+  --bg-hover: #222222;
+  --bg-active: rgba(65, 105, 225, 0.16);
+  --bg-input: #1a1a1a;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.15);
+  --text-primary: #f5f5f5;
+  --text-secondary: #a3a3a3;
+  --text-muted: #737373;
+  --accent: #4169e1;
+  --accent-hover: #3558c8;
+  --accent-soft: rgba(65, 105, 225, 0.14);
+  --accent-gradient: linear-gradient(135deg, #7c3aed 0%, #4f46e5 48%, #2563eb 100%);
+  --bubble-out: linear-gradient(135deg, #7c3aed 0%, #4f46e5 46%, #1d4ed8 100%);
+  --bubble-out-text: #ffffff;
+  --bubble-in: #1a1a1a;
+  --bubble-in-text: #f5f5f5;
+  --online: #10b981;
+  --danger: #ef4444;
+  --warning: #f59e0b;
+  --shadow-lg: 0 24px 56px rgba(0, 0, 0, 0.68);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.5);
+  --chat-bg: #0d0d0d;
+  --chat-dot: rgba(255, 255, 255, 0.055);
+  color-scheme: dark;
 }
 
-::-webkit-scrollbar{
+[data-theme="light"] {
+  --bg-app: #eef2f7;
+  --bg-sidebar: #ffffff;
+  --bg-panel: #f8fafc;
+  --bg-elevated: #ffffff;
+  --bg-hover: #f1f5f9;
+  --bg-active: rgba(99, 102, 241, 0.11);
+  --bg-input: #f1f5f9;
+  --border-subtle: rgba(15, 23, 42, 0.08);
+  --border-strong: rgba(15, 23, 42, 0.14);
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #94a3b8;
+  --accent: #4169e1;
+  --accent-hover: #2563eb;
+  --accent-soft: rgba(65, 105, 225, 0.1);
+  --accent-gradient: linear-gradient(135deg, #7c3aed 0%, #4f46e5 48%, #2563eb 100%);
+  --bubble-out: linear-gradient(135deg, #7c3aed 0%, #4f46e5 46%, #1d4ed8 100%);
+  --bubble-out-text: #ffffff;
+  --bubble-in: #ffffff;
+  --bubble-in-text: #0f172a;
+  --online: #10b981;
+  --danger: #dc2626;
+  --warning: #d97706;
+  --shadow-lg: 0 20px 44px rgba(15, 23, 42, 0.12);
+  --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+  --chat-bg: #eef1f7;
+  --chat-dot: rgba(99, 102, 241, 0.08);
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: "Outfit", "Inter", sans-serif;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Refined slim scrollbars */
+.custom-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.custom-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-scroll::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.2);
+  border-radius: 9999px;
+}
+.custom-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.35);
+}
+
+.no-scrollbar::-webkit-scrollbar {
   display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Chat wallpapers */
+.wallpaper-default {
+  background-color: var(--chat-bg);
+  background-image: radial-gradient(var(--chat-dot) 1.25px, transparent 1.25px);
+  background-size: 22px 22px;
+}
+.wallpaper-aurora {
+  background: radial-gradient(circle at 20% 20%, rgba(124, 58, 237, 0.12), transparent 45%),
+    radial-gradient(circle at 80% 80%, rgba(37, 99, 235, 0.14), transparent 45%),
+    var(--chat-bg);
+}
+.wallpaper-ocean {
+  background: linear-gradient(160deg, rgba(14, 165, 233, 0.14), rgba(99, 102, 241, 0.12) 55%, rgba(16, 185, 129, 0.08)),
+    var(--chat-bg);
+}
+.wallpaper-sunset {
+  background: linear-gradient(155deg, rgba(244, 63, 94, 0.14), rgba(245, 158, 11, 0.1) 50%, rgba(139, 92, 246, 0.14)),
+    var(--chat-bg);
+}
+.wallpaper-grid {
+  background-color: var(--chat-bg);
+  background-image:
+    linear-gradient(to right, var(--border-subtle) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--border-subtle) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+.wallpaper-minimal {
+  background-color: var(--chat-bg);
+}
+
+/* Animations */
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes typingBounce {
+  0%,
+  80%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.45;
+  }
+  40% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
+
+@keyframes pulseRing {
+  0% {
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55);
+  }
+  70% {
+    box-shadow: 0 0 0 6px rgba(16, 185, 129, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+  }
+}
+
+@keyframes highlightFlash {
+  0%,
+  100% {
+    background-color: transparent;
+  }
+  30% {
+    background-color: rgba(99, 102, 241, 0.25);
+  }
+}
+
+.animate-msg {
+  animation: fadeSlideUp 0.18s ease-out both;
+}
+
+.animate-pop {
+  animation: popIn 0.16s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-highlight {
+  animation: highlightFlash 1.4s ease;
+  border-radius: 14px;
+}
+
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--bg-hover) 25%,
+    var(--border-strong) 50%,
+    var(--bg-hover) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite linear;
+}
+
+.typing-dot {
+  animation: typingBounce 1.2s infinite ease-in-out both;
+}
+.typing-dot:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.typing-dot:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+.online-ring {
+  animation: pulseRing 2.4s infinite;
+}
+
+.surface-border {
+  border-color: var(--border-subtle);
+}
+
+.glass-surface {
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
 }
